@@ -22,7 +22,8 @@ install_pkgs() {
   if command -v brew >/dev/null; then
     say "Installing packages with Homebrew"; brew install "${PKGS[@]}"
   elif command -v port >/dev/null; then
-    say "Installing packages with MacPorts (sudo)"; sudo port -N install "${PKGS[@]}"
+    # -b: prebuilt binaries only (never compile rust & co. from source); -p: keep going on failures
+    say "Installing packages with MacPorts (sudo)"; sudo port -N -b -p install "${PKGS[@]}" || true
   elif command -v pacman >/dev/null; then
     say "Installing packages with pacman (sudo)"; sudo pacman -S --needed --noconfirm "${PKGS[@]}" zsh
   elif command -v apt-get >/dev/null; then
@@ -34,6 +35,27 @@ install_pkgs() {
   else
     warn "No supported package manager found; install manually: ${PKGS[*]}"
   fi
+  cargo_fallback
+}
+
+# Build whatever is still missing with cargo (e.g. eza has no MacPorts binary).
+cargo_fallback() {
+  local cargo; cargo="$(command -v cargo || echo "$HOME/.cargo/bin/cargo")"
+  local p bin crate
+  for p in "${PKGS[@]}"; do
+    case $p in
+      ripgrep) bin=rg; crate=ripgrep ;;
+      fd)      bin=fd; crate=fd-find ;;
+      fzf)     bin=fzf; crate="" ;;          # not a Rust tool
+      *)       bin=$p; crate=$p ;;
+    esac
+    command -v "$bin" >/dev/null && continue
+    if [[ -x $cargo && -n $crate ]]; then
+      say "Building $p with cargo"; "$cargo" install --locked "$crate" || warn "cargo install $p failed"
+    else
+      warn "$p is still missing; install it manually"
+    fi
+  done
 }
 
 install_plugins() {
