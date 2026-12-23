@@ -1,0 +1,94 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Minimal two-line prompt. Plain Unicode only: works in any font (no Nerd Font needed).
+#
+#   ~/code/app main ⇡1 !2 · 3s
+#   ❯
+
+add_newline = true
+command_timeout = 500
+
+format = """
+$username$hostname$directory$git_branch$git_state$git_status$python$nodejs$rust$golang$docker_context$cmd_duration
+$character"""
+
+right_format = "$jobs$status"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol   = "[❯](bold red)"
+vimcmd_symbol  = "[❮](bold green)"
+
+[username]                       # only shown over SSH or as root
+format = "[$user]($style)"
+style_user = "yellow"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname]($style) "
+style = "yellow"
+
+[directory]
+style = "bold cyan"
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "…/"
+read_only = " ro"
+
+[git_branch]
+format = "[$branch]($style) "
+style = "purple"
+
+[git_state]
+format = "[$state( $progress_current/$progress_total)]($style) "
+style = "bold yellow"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "red"
+conflicted = "="
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?${count}"
+stashed = "≡"
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+
+[cmd_duration]
+min_time = 2000
+format = "[· $duration]($style)"
+style = "dimmed white"
+
+[python]
+format = "[py $version( \\($virtualenv\\))]($style) "
+style = "dimmed yellow"
+
+[nodejs]
+format = "[node $version]($style) "
+style = "dimmed green"
+
+[rust]
+format = "[rs $version]($style) "
+style = "dimmed red"
+
+[golang]
+format = "[go $version]($style) "
+style = "dimmed cyan"
+
+[docker_context]
+format = "[docker $context]($style) "
+style = "dimmed blue"
+only_with_files = true
+
+[jobs]
+symbol = "✦"
+format = "[$symbol$number]($style) "
+style = "blue"
+
+[status]
+disabled = false
+format = "[$status]($style)"
+style = "dimmed red"
